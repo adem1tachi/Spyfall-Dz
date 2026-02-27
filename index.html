@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spyfall - سبايفول</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet">
+    <style>
+        .home-btn-container {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 100;
+        }
+
+        .go-home-btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s;
+            backdrop-filter: blur(5px);
+        }
+
+        .go-home-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app" class="app-container">
+        <!-- Main Menu -->
+        <div id="home-screen" class="screen">
+            <header>
+                <button id="info-btn">i</button>
+                <div class="logo-container">
+                    <img id="logo" src="logo.png" alt="Spyfall Logo">
+                </div>
+            </header>
+
+            <main class="menu-grid">
+                <button id="spies-settings-btn" class="menu-card">
+                    <span class="icon">🕵️‍♂️</span>
+                    <span class="label">الجواسيس</span>
+                    <span id="spies-count-display" class="value">1</span>
+                </button>
+                <button id="players-settings-btn" class="menu-card">
+                    <span class="icon">👥</span>
+                    <span class="label">اللاعبون</span>
+                    <span id="players-count-display" class="value">3</span>
+                </button>
+                <button id="categories-settings-btn" class="menu-card wide">
+                    <span class="icon">📂</span>
+                    <span class="label">الأقسام</span>
+                    <span id="selected-categories-display" class="value">الكل</span>
+                </button>
+            </main>
+
+            <footer>
+                <button id="start-game-btn" class="primary-btn">بدأ اللعب</button>
+                <div class="branding">
+                    This site was designed with passion by <a href="https://adem-tachi.netlify.app/"
+                        id="author-link">Tachi Adem</a>
+                </div>
+            </footer>
+        </div>
+
+        <!-- Modals -->
+        <div id="modal-overlay" class="hidden">
+            <div id="spies-modal" class="modal hidden">
+                <h2>عدد الجواسيس</h2>
+                <div class="stepper">
+                    <button class="step-down">-</button>
+                    <span id="spies-val">1</span>
+                    <button class="step-up">+</button>
+                </div>
+                <button class="close-modal">حفظ الإعدادات</button>
+            </div>
+
+            <div id="players-modal" class="modal hidden">
+                <h2>إعدادات اللاعبين</h2>
+                <div class="player-list" id="player-inputs"></div>
+                <div class="stepper">
+                    <button class="step-down" id="p-down">-</button>
+                    <span id="players-val">3</span>
+                    <button class="step-up" id="p-up">+</button>
+                </div>
+                <button class="close-modal">حفظ الأسماء</button>
+            </div>
+
+            <div id="categories-modal" class="modal hidden">
+                <h2>اختيار الأقسام</h2>
+                <div class="categories-grid" id="categories-list"></div>
+                <button class="close-modal">حفظ الأقسام</button>
+            </div>
+
+            <div id="info-modal" class="modal hidden">
+                <h2>لماذا هذه النسخة مميزة؟</h2>
+                <div class="info-content">
+                    <p>أهلاً بك في النسخة المطورة من لعبة Spyfall! ما يميز هذه النسخة هو تخصيصها العميق للثقافة
+                        الجزائرية والحياة الجامعية في المدرسة العليا (Koléa Pole).</p>
+                    <p>بدلاً من الأماكن التقليدية، ستجد نفسك تتساءل عن "الكوس" أو "زلابية بوفاريك" أو "سكنات عدل"، مما
+                        يضفي طابعاً فكاهياً وتفاعلياً أكبر بين الأصدقاء.</p>
+                    <hr style="margin: 15px 0; opacity: 0.1;">
+                    <p><strong>طريقة اللعب:</strong> يتم اختيار كلمة سرية وتوزيعها على الجميع إلا الجاسوس. يبدأ اللاعبون
+                        بطرح أسئلة ذكية لكشف الجاسوس، بينما يحاول الجاسوس التخفي ومعرفة المكان السري.</p>
+                </div>
+                <button class="close-modal">انطلق!</button>
+            </div>
+        </div>
+
+        <!-- Gameplay Area -->
+        <div id="reveal-screen" class="screen hidden">
+            <div class="home-btn-container">
+                <button class="go-home-btn">🏠 الرئيسية</button>
+            </div>
+            <div class="reveal-card">
+                <h3 id="current-player-name">اسم اللاعب</h3>
+                <div class="secret-box-container">
+                    <div id="secret-word-display" class="secret-word-display hidden">الكلمة</div>
+                    <div id="role-guidance" class="role-instruction hidden">توجيه</div>
+                </div>
+                <button id="reveal-role-btn" class="primary-btn">إظهار دوري</button>
+                <button id="next-player-btn" class="secondary-btn hidden">اللاعب التالي</button>
+            </div>
+        </div>
+
+        <!-- Active Game -->
+        <div id="game-active-screen" class="screen hidden">
+            <div class="home-btn-container">
+                <button class="go-home-btn">🏠 الرئيسية</button>
+            </div>
+            <div class="reveal-card">
+                <h2>اللعبة مستمرة! 🔎</h2>
+                <p style="margin: 30px 0; line-height: 1.8; font-size: 1.2rem;">الجاسوس بينكم! ابدأوا بطرح الأسئلة
+                    بذكاء. المواطنون يبحثون عن الجاسوس، والجسوس يبحث عن المكان.</p>
+                <button id="end-game-btn" class="danger-btn">إنهاء اللعبة والرجوع</button>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+
+</html>
